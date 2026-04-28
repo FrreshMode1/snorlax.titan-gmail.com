@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>BetMaster Pro | Рабочая версия</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0A0C12; color: #EFF3F8; line-height: 1.5; padding: 20px 16px 60px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 30px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 20px; }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo-icon { background: linear-gradient(135deg, #3B82F6, #06B6D4); width: 42px; height: 42px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .logo-text h1 { font-size: 1.7rem; font-weight: 800; }
+        .logo-text p { font-size: 0.8rem; color: #8E9AAF; }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .stats-badge { background: #1E1F2C; padding: 8px 18px; border-radius: 40px; font-size: 0.9rem; }
+        .user-btn { background: #2D3A5E; border: none; padding: 8px 18px; border-radius: 40px; color: white; cursor: pointer; font-family: inherit; }
+        .user-avatar { background: #3B82F6; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; }
+        .tabs { display: flex; gap: 8px; background: #13151F; padding: 6px; border-radius: 60px; margin-bottom: 32px; flex-wrap: wrap; }
+        .tab-btn { background: transparent; border: none; padding: 10px 24px; border-radius: 40px; font-weight: 600; font-size: 0.9rem; color: #9CA3AF; cursor: pointer; font-family: inherit; }
+        .tab-btn.active { background: #2D3A5E; color: white; }
+        .matches-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; }
+        .match-card { background: #12141C; border-radius: 28px; padding: 18px; border: 1px solid rgba(255,255,255,0.05); transition: 0.2s; }
+        .match-card:hover { transform: translateY(-4px); border-color: rgba(59,130,246,0.3); }
+        .league { display: flex; justify-content: space-between; margin-bottom: 16px; font-size: 0.75rem; color: #8E9AAF; }
+        .teams { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .team-name { font-weight: 800; font-size: 1.2rem; }
+        .vs { background: #1F2A3E; padding: 4px 12px; border-radius: 30px; }
+        .match-time { background: #0B0D14; padding: 8px 12px; border-radius: 20px; font-size: 0.8rem; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+        .live-badge { background: #DC2626; padding: 2px 8px; border-radius: 30px; font-size: 0.7rem; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 0.6; } 100% { opacity: 1; } }
+        .action-buttons { display: flex; gap: 10px; margin: 12px 0; }
+        .stats-btn { background: #1F2A44; border: none; padding: 8px 0; border-radius: 30px; color: #B9C8FF; font-weight: 600; cursor: pointer; font-size: 0.8rem; flex: 1; font-family: inherit; }
+        .stats-btn:hover { background: #2A3A5E; }
+        .prediction-box { background: #0C0E16; border-radius: 20px; padding: 14px; margin-top: 12px; }
+        .hidden-prediction { text-align: center; padding: 12px; background: #1A1D2B; border-radius: 16px; color: #F59E0B; }
+        .visible-prediction { color: #A5F3C3; font-weight: 600; }
+        .analysis-text { font-size: 0.85rem; margin-top: 8px; color: #B9C8FF; border-top: 1px dashed #2D3A5E; padding-top: 8px; }
+        .btn-buy { background: linear-gradient(95deg, #F59E0B, #D97706); border: none; padding: 10px; border-radius: 40px; color: white; font-weight: bold; cursor: pointer; width: 100%; margin-top: 12px; font-family: inherit; }
+        .admin-link { margin-top: 30px; text-align: center; font-size: 0.75rem; }
+        .admin-link a { color: #3B82F6; text-decoration: none; }
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 2000; }
+        .modal-content { background: #1E202C; max-width: 500px; width: 90%; padding: 28px; border-radius: 32px; max-height: 85vh; overflow-y: auto; }
+        .modal-content input, .modal-content textarea { width: 100%; padding: 12px; margin: 8px 0; background: #0C0E16; border: 1px solid #2D3A5E; border-radius: 16px; color: white; font-family: inherit; }
+        .modal-content button { background: #3B82F6; border: none; padding: 12px; border-radius: 40px; color: white; font-weight: bold; cursor: pointer; width: 100%; margin-top: 10px; }
+        .secondary-btn { background: #2D3748 !important; }
+        .refresh-icon { cursor: pointer; margin-left: 10px; }
+        .edit-match-btn, .delete-match-btn { background: #3B82F6; border: none; padding: 4px 10px; border-radius: 20px; color: white; cursor: pointer; font-size: 0.7rem; margin: 0 3px; }
+        .delete-match-btn { background: #DC2626; }
+        @media (max-width: 640px) { .team-name { font-size: 1rem; } }
+    </style>
+</head>
+<body>
+
+<div class="container" id="mainApp"></div>
+
+<script>
+    // ==================== НАЧАЛЬНЫЕ ДАННЫЕ (РАБОЧИЕ) ====================
+    let matchesData = [
+        { id: 1, league: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 АПЛ", home: "Ливерпуль", away: "Арсенал", time: "22 окт, 20:00", type: "prematch", liveScore: null, minute: null, hiddenPrediction: "П1 + ТБ 2.5 (коэф 2.15)", analysis: "Ливерпуль мощь дома, Арсенал пропускает.", price: 2, isActive: true },
+        { id: 2, league: "🇪🇸 Ла Лига", home: "Барселона", away: "Реал Мадрид", time: "23 окт, 22:00", type: "prematch", liveScore: null, minute: null, hiddenPrediction: "Обе забьют + ТБ 2.5 (коэф 1.95)", analysis: "В 6 из 7 последних класико забивали обе.", price: 2, isActive: true },
+        { id: 3, league: "🇮🇹 Серия А", home: "Интер", away: "Ювентус", time: "LIVE", type: "live", liveScore: "1:1", minute: "67", hiddenPrediction: "Следующий гол — хозяева (коэф 2.05)", analysis: "Интер прессингует.", price: 2, isActive: true },
+        { id: 4, league: "🇩🇪 Бундеслига", home: "Бавария", away: "Боруссия Д", time: "LIVE", type: "live", liveScore: "2:0", minute: "78", hiddenPrediction: "Тотал больше 3.5 (коэф 1.80)", analysis: "Бавария доминирует.", price: 2, isActive: true }
+    ];
+    
+    let matchStats = {
+        1: { possession: "55% - 45%", shots: "12 - 8", shotsOnTarget: "5 - 3", corners: "6 - 4", fouls: "10 - 12", yellowCards: "2 - 1" },
+        2: { possession: "60% - 40%", shots: "15 - 10", shotsOnTarget: "7 - 4", corners: "8 - 3", fouls: "8 - 14", yellowCards: "1 - 2" },
+        3: { possession: "52% - 48%", shots: "9 - 11", shotsOnTarget: "4 - 5", corners: "5 - 6", fouls: "11 - 9", yellowCards: "3 - 2" },
+        4: { possession: "58% - 42%", shots: "14 - 6", shotsOnTarget: "8 - 2", corners: "7 - 3", fouls: "9 - 11", yellowCards: "2 - 1" }
+    };
+    
+    let users = [];
+    let currentUser = null;
+    let paymentRequests = [];
+    let purchasesLog = [];
+    let adminLogged = false;
+    let currentFilter = "all";
+    let selectedMatchId = null;
+    
+    let siteSettings = {
+        siteName: "BetMaster Pro",
+        adminPassword: "admin123",
+        usdtWallet: "TMgixK3wibSx32dxaL7V81q6svtfUzkxuG",
+        usdtAmount: 2
+    };
+    
+    // ==================== ФУНКЦИИ ХРАНЕНИЯ ====================
+    function loadData() {
+        try {
+            const savedMatches = localStorage.getItem("betmaster_matches");
+            if(savedMatches) matchesData = JSON.parse(savedMatches);
+            const savedStats = localStorage.getItem("betmaster_match_stats");
+            if(savedStats) matchStats = JSON.parse(savedStats);
+            const savedUsers = localStorage.getItem("betmaster_users");
+            if(savedUsers) users = JSON.parse(savedUsers);
+            const savedSettings = localStorage.getItem("betmaster_settings");
+            if(savedSettings) siteSettings = JSON.parse(savedSettings);
+            const savedRequests = localStorage.getItem("betmaster_payment_requests");
+            if(savedRequests) paymentRequests = JSON.parse(savedRequests);
+            const savedPurchases = localStorage.getItem("betmaster_purchases_log");
+            if(savedPurchases) purchasesLog = JSON.parse(savedPurchases);
+            const savedSession = localStorage.getItem("betmaster_current_session");
+            if(savedSession) currentUser = JSON.parse(savedSession);
+        } catch(e) { console.error("Load error:", e); }
+    }
+    
+    function saveMatches() { localStorage.setItem("betmaster_matches", JSON.stringify(matchesData)); }
+    function saveMatchStats() { localStorage.setItem("betmaster_match_stats", JSON.stringify(matchStats)); }
+    function saveUsers() { localStorage.setItem("betmaster_users", JSON.stringify(users)); }
+    function saveSettings() { localStorage.setItem("betmaster_settings", JSON.stringify(siteSettings)); }
+    function savePaymentRequests() { localStorage.setItem("betmaster_payment_requests", JSON.stringify(paymentRequests)); }
+    function savePurchasesLog() { localStorage.setItem("betmaster_purchases_log", JSON.stringify(purchasesLog)); }
+    function saveSession() { 
+        if(currentUser) localStorage.setItem("betmaster_current_session", JSON.stringify(currentUser));
+        else localStorage.removeItem("betmaster_current_session");
+    }
+    
+    function isBought(matchId) {
+        return currentUser && currentUser.boughtIds && currentUser.boughtIds.includes(matchId.toString());
+    }
+    
+    function addBoughtMatch(matchId) {
+        if(!currentUser) return;
+        const idStr = matchId.toString();
+        if(!currentUser.boughtIds) currentUser.boughtIds = [];
+        if(!currentUser.boughtIds.includes(idStr)) {
+            currentUser.boughtIds.push(idStr);
+            currentUser.totalSpent = (currentUser.totalSpent || 0) + siteSettings.usdtAmount;
+            const userIdx = users.findIndex(u => u.email === currentUser.email);
+            if(userIdx !== -1) {
+                users[userIdx].boughtIds = currentUser.boughtIds;
+                users[userIdx].totalSpent = currentUser.totalSpent;
+                saveUsers();
+            }
+            saveSession();
+        }
+    }
+    
+    function register(email, password) {
+        if(users.find(u => u.email === email)) return { success: false, error: "Email уже зарегистрирован" };
+        users.push({ email, password, boughtIds: [], totalSpent: 0 });
+        saveUsers();
+        return { success: true };
+    }
+    
+    function login(email, password) {
+        const user = users.find(u => u.email === email && u.password === password);
+        if(user) {
+            currentUser = { email: user.email, boughtIds: [...(user.boughtIds || [])], totalSpent: user.totalSpent || 0 };
+            saveSession();
+            return { success: true };
+        }
+        return { success: false, error: "Неверный email или пароль" };
+    }
+    
+    function logout() { currentUser = null; saveSession(); renderUserSite(); }
+    
+    // ==================== ОТОБРАЖЕНИЕ ====================
+    function renderUserSite() {
+        const app = document.getElementById("mainApp");
+        if(!app) return;
+        
+        let filtered = [...matchesData];
+        if(currentFilter === "prematch") filtered = filtered.filter(m => m.type === "prematch");
+        if(currentFilter === "live") filtered = filtered.filter(m => m.type === "live");
+        if(currentFilter === "my" && currentUser) {
+            const boughtIds = new Set(currentUser.boughtIds || []);
+            filtered = filtered.filter(m => boughtIds.has(m.id.toString()));
+        }
+        
+        const headerRight = currentUser 
+            ? `<div class="user-avatar" id="profileBtn">${currentUser.email[0].toUpperCase()}</div>`
+            : `<button class="user-btn" id="authBtn"><i class="fas fa-user"></i> Вход / Регистрация</button>`;
+        
+        const html = `
+            <div class="header">
+                <div class="logo">
+                    <div class="logo-icon"><i class="fas fa-futbol"></i></div>
+                    <div class="logo-text">
+                        <h1>${siteSettings.siteName}</h1>
+                        <p>VIP прогнозы · USDT TRC-20</p>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="stats-badge"><i class="fas fa-chart-line"></i> Лайв: ${matchesData.filter(m => m.type === "live").length}</div>
+                    <span class="refresh-icon" id="refreshBtn" style="cursor:pointer;"><i class="fas fa-sync-alt"></i></span>
+                    ${headerRight}
+                </div>
+            </div>
+            <div class="tabs" id="filterTabs">
+                <button class="tab-btn ${currentFilter==='all'?'active':''}" data-filter="all">Все матчи</button>
+                <button class="tab-btn ${currentFilter==='prematch'?'active':''}" data-filter="prematch">Прематчи</button>
+                <button class="tab-btn ${currentFilter==='live'?'active':''}" data-filter="live">Лайв</button>
+                ${currentUser ? `<button class="tab-btn ${currentFilter==='my'?'active':''}" data-filter="my">Мои прогнозы</button>` : ''}
+            </div>
+            <div class="matches-grid" id="matchesGrid"></div>
+            <div class="admin-link"><a href="#" id="goToAdmin">🔐 Админ-панель</a></div>
+        `;
+        app.innerHTML = html;
+        
+        const grid = document.getElementById("matchesGrid");
+        if(!grid) return;
+        
+        if(filtered.length === 0) {
+            grid.innerHTML = '<div style="text-align:center; padding:40px;">Нет матчей</div>';
+            return;
+        }
+        
+        grid.innerHTML = filtered.map(match => {
+            const isLive = match.type === "live";
+            const bought = isBought(match.id);
+            const hasPending = paymentRequests.some(r => r.userId === currentUser?.email && r.matchId === match.id.toString() && r.status === 'pending');
+            
+            const liveScoreHtml = isLive && match.liveScore 
+                ? `<div><i class="fas fa-futbol"></i> ${match.liveScore} ${match.minute ? `• ${match.minute}'` : ''}</div>`
+                : `<div><i class="far fa-clock"></i> ${match.time}</div>`;
+            
+            let predictionHtml = '';
+            if(bought) {
+                predictionHtml = `<div class="visible-prediction"><strong>⭐ ПРОГНОЗ:</strong> ${match.hiddenPrediction}</div>
+                                  <div class="analysis-text">📊 ${match.analysis}</div>`;
+            } else if(hasPending) {
+                predictionHtml = `<div class="hidden-prediction">⏳ ЗАЯВКА НА ОПЛАТУ ОТПРАВЛЕНА<br>Ожидайте подтверждения</div>`;
+            } else {
+                predictionHtml = `<div class="hidden-prediction">★★★ VIP ПРОГНОЗ СКРЫТ ★★★<br><span>${siteSettings.usdtAmount} USDT</span></div>
+                                  <button class="btn-buy" data-id="${match.id}">Купить за ${siteSettings.usdtAmount} USDT</button>`;
+            }
+            
+            return `<div class="match-card">
+                <div class="league">
+                    <span>${match.league}</span>
+                    ${isLive ? `<span class="live-badge"><i class="fas fa-circle"></i> LIVE</span>` : '<span>⚽ Прематч</span>'}
+                </div>
+                <div class="teams">
+                    <div class="team"><div class="team-name">${match.home}</div></div>
+                    <div class="vs">VS</div>
+                    <div class="team"><div class="team-name">${match.away}</div></div>
+                </div>
+                <div class="match-time">
+                    ${liveScoreHtml}
+                    ${isLive ? '<span style="color:#EF4444;"><i class="fas fa-waveform"></i> LIVE</span>' : ''}
+                </div>
+                <div class="action-buttons">
+                    <button class="stats-btn" data-id="${match.id}"><i class="fas fa-chart-bar"></i> Статистика</button>
+                </div>
+                <div class="prediction-box">${predictionHtml}</div>
+            </div>`;
+        }).join('');
+        
+        // Обработчики
+        document.querySelectorAll('.btn-buy').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                selectedMatchId = parseInt(btn.getAttribute('data-id'));
+                showPaymentModal();
+            });
+        });
+        
+        document.querySelectorAll('.stats-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                showMatchStats(parseInt(btn.getAttribute('data-id')));
+            });
+        });
+        
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentFilter = btn.getAttribute('data-filter');
+                renderUserSite();
+            });
+        });
+        
+        document.getElementById("authBtn")?.addEventListener("click", () => showAuthModal());
+        document.getElementById("profileBtn")?.addEventListener("click", () => showProfileModal());
+        document.getElementById("goToAdmin")?.addEventListener("click", (e) => { e.preventDefault(); showAdminLogin(); });
+        document.getElementById("refreshBtn")?.addEventListener("click", () => { renderUserSite(); });
+    }
+    
+    function showMatchStats(matchId) {
+        const stats = matchStats[matchId] || { possession: "Нет данных", shots: "Нет данных", shotsOnTarget: "Нет данных", corners: "Нет данных", fouls: "Нет данных", yellowCards: "Нет данных" };
+        const modalHtml = `<div class="modal" id="statsModal"><div class="modal-content"><h3>📊 Статистика матча</h3>
+            <div style="margin:15px 0;"><strong>Владение:</strong> ${stats.possession}</div>
+            <div><strong>Удары (всего):</strong> ${stats.shots}</div>
+            <div><strong>Удары в створ:</strong> ${stats.shotsOnTarget}</div>
+            <div><strong>Угловые:</strong> ${stats.corners}</div>
+            <div><strong>Фолы:</strong> ${stats.fouls}</div>
+            <div><strong>Жёлтые карточки:</strong> ${stats.yellowCards}</div>
+            <button id="closeStatsBtn" class="secondary-btn">Закрыть</button></div></div>`;
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        document.getElementById("closeStatsBtn")?.addEventListener("click", () => document.getElementById("statsModal")?.remove());
+    }
+    
+    function showPaymentModal() {
+        if(!currentUser) { alert("Сначала войдите в аккаунт"); showAuthModal(); return; }
+        const match = matchesData.find(m => m.id === selectedMatchId);
+        if(!match) return;
+        
+        const modalHtml = `<div class="modal" id="paymentModal"><div class="modal-content"><h3>💸 Оплата в USDT (TRC-20)</h3><p>Прогноз: ${match.home} vs ${match.away}</p><p><strong>Сумма: ${siteSettings.usdtAmount} USDT</strong></p><div style="background:#0C0E16; padding:15px; border-radius:16px; margin:15px 0; word-break:break-all;"><p>📤 Кошелёк:</p><code style="font-size:12px;">${siteSettings.usdtWallet}</code><button id="copyWalletBtn" style="margin-top:10px; background:#2D3748; padding:5px 12px; border-radius:20px;">Копировать</button></div><p><small>После оплаты нажмите "Я оплатил"</small></p><button id="submitPaymentBtn">✅ Я оплатил</button><button id="closePaymentBtn" class="secondary-btn">Отмена</button></div></div>`;
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        
+        document.getElementById("copyWalletBtn")?.addEventListener("click", () => { navigator.clipboard.writeText(siteSettings.usdtWallet); alert("Адрес скопирован!"); });
+        document.getElementById("submitPaymentBtn")?.addEventListener("click", () => {
+            if(paymentRequests.some(r => r.userId === currentUser.email && r.matchId === selectedMatchId.toString() && r.status === 'pending')) {
+                alert("Заявка уже отправлена!");
+                document.getElementById("paymentModal")?.remove();
+                return;
+            }
+            paymentRequests.push({ id: Date.now(), userId: currentUser.email, userEmail: currentUser.email, matchId: selectedMatchId.toString(), matchName: `${match.home} vs ${match.away}`, amount: siteSettings.usdtAmount, date: new Date().toISOString(), status: 'pending' });
+            savePaymentRequests();
+            alert("Заявка отправлена! Администратор проверит оплату.");
+            document.getElementById("paymentModal")?.remove();
+            renderUserSite();
+        });
+        document.getElementById("closePaymentBtn")?.addEventListener("click", () => document.getElementById("paymentModal")?.remove());
+    }
+    
+    function showAuthModal() {
+        let mode = "login";
+        const render = () => {
+            const modalHtml = `<div class="modal" id="authModal"><div class="modal-content"><h3>${mode === "login" ? "Вход" : "Регистрация"}</h3><input type="email" id="authEmail" placeholder="Email"><input type="password" id="authPassword" placeholder="Пароль"><button id="authSubmitBtn">${mode === "login" ? "Войти" : "Зарегистрироваться"}</button><button id="authSwitchBtn" class="secondary-btn">${mode === "login" ? "Нет аккаунта?" : "Уже есть аккаунт?"}</button><button id="authCloseBtn" class="secondary-btn">Закрыть</button></div></div>`;
+            const existing = document.getElementById("authModal"); if(existing) existing.remove();
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            document.getElementById("authSubmitBtn")?.addEventListener("click", () => {
+                const email = document.getElementById("authEmail").value, pwd = document.getElementById("authPassword").value;
+                if(!email || !pwd) { alert("Заполните поля"); return; }
+                if(mode === "login") { const res = login(email, pwd); if(res.success) { document.getElementById("authModal")?.remove(); renderUserSite(); } else alert(res.error); }
+                else { const res = register(email, pwd); if(res.success) { alert("Регистрация успешна! Войдите."); mode = "login"; render(); } else alert(res.error); }
+            });
+            document.getElementById("authSwitchBtn")?.addEventListener("click", () => { mode = mode === "login" ? "register" : "login"; render(); });
+            document.getElementById("authCloseBtn")?.addEventListener("click", () => document.getElementById("authModal")?.remove());
+        };
+        render();
+    }
+    
+    function showProfileModal() {
+        if(!currentUser) return;
+        const boughtMatches = matchesData.filter(m => currentUser.boughtIds?.includes(m.id.toString()));
+        const pendingReqs = paymentRequests.filter(r => r.userId === currentUser.email && r.status === 'pending');
+        const modalHtml = `<div class="modal" id="profileModal"><div class="modal-content"><h3>👤 ${currentUser.email}</h3><div style="display:flex; gap:15px; margin:15px 0;"><div style="background:#0C0E16; padding:10px; border-radius:16px; flex:1; text-align:center;">Куплено: ${currentUser.boughtIds?.length || 0}</div><div style="background:#0C0E16; padding:10px; border-radius:16px; flex:1; text-align:center;">Потрачено: ${currentUser.totalSpent || 0} USDT</div></div>${pendingReqs.length > 0 ? `<div style="background:#F59E0B20; padding:10px; border-radius:16px; margin-bottom:15px;">⏳ Заявок: ${pendingReqs.length}</div>` : ''}<h4>📦 Мои прогнозы:</h4><div style="max-height:200px; overflow-y:auto;">${boughtMatches.length === 0 ? '<p>Нет купленных прогнозов</p>' : boughtMatches.map(m => `<div style="background:#0C0E16; padding:8px; margin:5px 0; border-radius:12px;">${m.home} vs ${m.away}<br><small>${m.hiddenPrediction}</small></div>`).join('')}</div><button id="logoutBtn" style="background:#DC2626;">Выйти</button><button id="closeProfileBtn" class="secondary-btn">Закрыть</button></div></div>`;
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        document.getElementById("logoutBtn")?.addEventListener("click", () => { logout(); document.getElementById("profileModal")?.remove(); });
+        document.getElementById("closeProfileBtn")?.addEventListener("click", () => document.getElementById("profileModal")?.remove());
+    }
+    
+    // ==================== АДМИНКА ====================
+    function showAdminLogin() {
+        const loginHtml = `<div class="modal" id="adminLogin"><div class="modal-content"><h3>Вход в админ-панель</h3><input type="password" id="adminPass" placeholder="Пароль"><button id="loginAdminBtn">Войти</button><button id="closeAdminLogin" class="secondary-btn">Отмена</button></div></div>`;
+        document.body.insertAdjacentHTML('beforeend', loginHtml);
+        document.getElementById("loginAdminBtn")?.addEventListener("click", () => {
+            if(document.getElementById("adminPass").value === siteSettings.adminPassword) {
+                adminLogged = true;
+                document.getElementById("adminLogin")?.remove();
+                renderAdminPanel();
+            } else alert("Неверный пароль!");
+        });
+        document.getElementById("closeAdminLogin")?.addEventListener("click", () => document.getElementById("adminLogin")?.remove());
+    }
+    
+    function renderAdminPanel() {
+        if(!adminLogged) return;
+        const totalRevenue = purchasesLog.reduce((sum, p) => sum + p.amount, 0);
+        const pendingRequests_filtered = paymentRequests.filter(r => r.status === 'pending');
+        
+        const html = `
+            <div id="adminPanel">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                    <h2><i class="fas fa-shield-alt"></i> Админ-панель</h2>
+                    <button id="exitAdminBtn" style="background:#DC2626; padding:8px 20px; border-radius:40px;">Выйти</button>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:15px; margin-bottom:30px;">
+                    <div style="background:#1A1E2A; padding:15px; border-radius:20px; text-align:center;"><i class="fas fa-futbol"></i><br>Матчей: ${matchesData.length}</div>
+                    <div style="background:#1A1E2A; padding:15px; border-radius:20px; text-align:center;"><i class="fas fa-clock"></i><br>Лайв: ${matchesData.filter(m => m.type === "live").length}</div>
+                    <div style="background:#1A1E2A; padding:15px; border-radius:20px; text-align:center;"><i class="fas fa-dollar-sign"></i><br>Выручка: ${totalRevenue} USDT</div>
+                    <div style="background:#F59E0B20; padding:15px; border-radius:20px; text-align:center;"><i class="fas fa-clock"></i><br>Заявок: ${pendingRequests_filtered.length}</div>
+                </div>
+                
+                <div style="background:#1A1E2A; padding:20px; border-radius:24px; margin-bottom:30px;">
+                    <h3>➕ Добавить матч</h3>
+                    <div style="display:grid; gap:10px;">
+                        <input type="text" id="newHome" placeholder="Хозяева" style="background:#0C0E16; border:1px solid #2D3A5E; padding:10px; border-radius:16px;">
+                        <input type="text" id="newAway" placeholder="Гости" style="background:#0C0E16; border:1px solid #2D3A5E; padding:10px; border-radius:16px;">
+                        <input type="text" id="newLeague" placeholder="Лига" style="background:#0C0E16; border:1px solid #2D3A5E; padding:10px; border-radius:16px;">
+                        <select id="newType" style="background:#0C0E16; border:1px solid #2D3A5E; padding:10px; border-radius:16px;"><option value="prematch">Прематч</option><option value="live">Лайв</option></select>
+                        <input type="text" id="newTime" placeholder="Время / LIVE" style="background:#0C0E16; border:1px solid #2D3A5E; padding:10px; border-radius:16px;">
+                        <input type="text" id="newScore" placeholder="Счёт (для лайв: 2:1)" style="background:#0C0E16; border:1px solid #2D3A5E; padding:10px; border-radius:16px;">
+                        <input type="text" id="newMinute" placeholder="Минута (для лайв: 67)" style="background:#0C0E16; border:1px solid #2D3A5E; padding:10px; border-radius:16px;">
+                        <textarea id="newPrediction" placeholder="Скрытый прогноз" style="background:#0C0E16; border:1px solid #2D3A5E; padding:10px; border-radius:16px;"></textarea>
+                        <textarea id="newAnalysis" placeholder="Анализ" style="background:#0C0E16; border:1px solid #2D3A5E; padding:10px; border-radius:16px;"></textarea>
+                        <button id="addMatchBtn" style="background:#3B82F6; padding:12px; border-radius:40px;">➕ Добавить матч</button>
+                    </div>
+                </div>
+                
+                <h3>✏️ Редактировать матчи</h3>
+                <div id="matchesAdminList"></div>
+                
+                <div style="background:#1A1E2A; padding:20px; border-radius:24px; margin-top:30px;">
+                    <h3>⏳ Заявки на оплату</h3>
+                    <div id="pendingRequestsList"></div>
+                </div>
+                
+                <div style="background:#1A1E2A; padding:20px; border-radius:24px; margin-top:20px;">
+                    <h3>📦 История покупок</h3>
+                    <div id="purchasesList"></div>
+                </div>
+                
+                <div style="background:#1A1E2A; padding:20px; border-radius:24px; margin-top:20px;">
+                    <h3>👥 Пользователи</h3>
+                    <div id="usersList"></div>
+                </div>
+            </div>
+        `;
+        document.getElementById("mainApp").innerHTML = html;
+        
+        // Список матчей для редактирования
+        const matchesDiv = document.getElementById("matchesAdminList");
+        if(matchesDiv) {
+            matchesDiv.innerHTML = matchesData.map(m => `
+                <div style="background:#1A1E2A; padding:12px; border-radius:20px; margin-bottom:12px;">
+                    <div><strong>${m.home} vs ${m.away}</strong> (${m.league})</div>
+                    <div style="font-size:0.8rem; color:#8E9AAF;">Тип: ${m.type} | Счёт: ${m.liveScore || m.time}</div>
+                    <div style="margin-top:8px;">
+                        <button class="edit-match" data-id="${m.id}" style="background:#3B82F6; border:none; padding:5px 12px; border-radius:20px;">✏️ Ред.</button>
+                        <button class="edit-stats" data-id="${m.id}" style="background:#8B5CF6; border:none; padding:5px 12px; border-radius:20px;">📊 Статистика</button>
+                        <button class="delete-match" data-id="${m.id}" style="background:#DC2626; border:none; padding:5px 12px; border-radius:20px;">🗑 Удалить</button>
+                    </div>
+                </div>
+            `).join('');
+            
+            document.querySelectorAll('.edit-match').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const match = matchesData.find(m => m.id === parseInt(btn.getAttribute('data-id')));
+                    if(!match) return;
+                    const newHome = prompt("Хозяева:", match.home);
+                    const newAway = prompt("Гости:", match.away);
+                    const newLeague = prompt("Лига:", match.league);
+                    const newType = prompt("Тип (prematch/live):", match.type);
+                    const newTime = prompt("Время / статус:", match.time);
+                    const newScore = prompt("Счёт (для лайв):", match.liveScore || "");
+                    const newMinute = prompt("Минута (для лайв):", match.minute || "");
+                    const newPred = prompt("Прогноз:", match.hiddenPrediction);
+                    const newAnalysis = prompt("Анализ:", match.analysis);
+                    if(newHome) match.home = newHome;
+                    if(newAway) match.away = newAway;
+                    if(newLeague) match.league = newLeague;
+                    if(newType) match.type = newType;
+                    if(newTime) match.time = newTime;
+                    if(newScore !== null) match.liveScore = newScore || null;
+                    if(newMinute !== null) match.minute = newMinute || null;
+                    if(newPred) match.hiddenPrediction = newPred;
+                    if(newAnalysis) match.analysis = newAnalysis;
+                    saveMatches();
+                    renderAdminPanel();
+                });
+            });
+            
+            document.querySelectorAll('.edit-stats').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = parseInt(btn.getAttribute('data-id'));
+                    const stats = matchStats[id] || {};
+                    matchStats[id] = {
+                        possession: prompt("Владение (55% - 45%):", stats.possession || "") || "Нет данных",
+                        shots: prompt("Удары (12 - 8):", stats.shots || "") || "Нет данных",
+                        shotsOnTarget: prompt("Удары в створ (5 - 3):", stats.shotsOnTarget || "") || "Нет данных",
+                        corners: prompt("Угловые (6 - 4):", stats.corners || "") || "Нет данных",
+                        fouls: prompt("Фолы (10 - 12):", stats.fouls || "") || "Нет данных",
+                        yellowCards: prompt("Жёлтые карточки (2 - 1):", stats.yellowCards || "") || "Нет данных"
+                    };
+                    saveMatchStats();
+                    alert("Статистика сохранена!");
+                });
+            });
+            
+            document.querySelectorAll('.delete-match').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if(confirm("Удалить матч?")) {
+                        matchesData = matchesData.filter(m => m.id !== parseInt(btn.getAttribute('data-id')));
+                        saveMatches();
+                        renderAdminPanel();
+                    }
+                });
+            });
+        }
+        
+        // Заявки на оплату
+        const pendingDiv = document.getElementById("pendingRequestsList");
+        if(pendingDiv) {
+            if(pendingRequests_filtered.length === 0) pendingDiv.innerHTML = '<div style="background:#0C0E16; padding:15px; border-radius:16px;">Нет заявок</div>';
+            else pendingDiv.innerHTML = pendingRequests_filtered.map(req => {
+                const match = matchesData.find(m => m.id.toString() === req.matchId);
+                return `<div style="background:#0C0E16; padding:15px; border-radius:16px; margin-bottom:12px;">
+                    <div><strong>${match ? match.home + " vs " + match.away : "Матч ID: " + req.matchId}</strong></div>
+                    <div>👤 ${req.userEmail}</div>
+                    <div>💰 ${req.amount} USDT</div>
+                    <div>📅 ${new Date(req.date).toLocaleString()}</div>
+                    <button class="approve-pay" data-id="${req.id}" style="background:#10B981; border:none; padding:8px 16px; border-radius:30px; margin-top:10px; margin-right:10px;">✅ Подтвердить</button>
+                    <button class="reject-pay" data-id="${req.id}" style="background:#DC2626; border:none; padding:8px 16px; border-radius:30px; margin-top:10px;">❌ Отклонить</button>
+                </div>`;
+            }).join('');
+            
+            document.querySelectorAll('.approve-pay').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const req = paymentRequests.find(r => r.id === parseInt(btn.getAttribute('data-id')));
+                    if(req) {
+                        req.status = 'approved';
+                        addBoughtMatch(parseInt(req.matchId));
+                        purchasesLog.push({ matchId: req.matchId, userEmail: req.userEmail, amount: req.amount, date: new Date().toISOString() });
+                        savePaymentRequests();
+                        savePurchasesLog();
+                        renderAdminPanel();
+                    }
+                });
+            });
+            document.querySelectorAll('.reject-pay').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const req = paymentRequests.find(r => r.id === parseInt(btn.getAttribute('data-id')));
+                    if(req) { req.status = 'rejected'; savePaymentRequests(); renderAdminPanel(); }
+                });
+            });
+        }
+        
+        const purchasesDiv = document.getElementById("purchasesList");
+        if(purchasesDiv) {
+            purchasesDiv.innerHTML = purchasesLog.slice(-20).reverse().map(p => `<div style="background:#0C0E16; margin:8px 0; padding:8px; border-radius:12px;">${p.userEmail} — ${p.amount} USDT — ${new Date(p.date).toLocaleString()}</div>`).join('');
+        }
+        
+        const usersDiv = document.getElementById("usersList");
+        if(usersDiv) {
+            usersDiv.innerHTML = users.map(u => `<div style="background:#0C0E16; margin:8px 0; padding:8px; border-radius:12px;">${u.email} — Куплено: ${u.boughtIds?.length || 0} — ${u.totalSpent || 0} USDT</div>`).join('');
+        }
+        
+        document.getElementById("addMatchBtn")?.addEventListener("click", () => {
+            const newType = document.getElementById("newType").value;
+            const newMatch = {
+                id: Date.now(),
+                league: document.getElementById("newLeague").value || "Футбол",
+                home: document.getElementById("newHome").value,
+                away: document.getElementById("newAway").value,
+                time: document.getElementById("newTime").value || (newType === "live" ? "LIVE" : "Дата TBD"),
+                type: newType,
+                liveScore: newType === "live" ? (document.getElementById("newScore").value || "0:0") : null,
+                minute: newType === "live" ? (document.getElementById("newMinute").value || null) : null,
+                hiddenPrediction: document.getElementById("newPrediction").value || "VIP прогноз",
+                analysis: document.getElementById("newAnalysis").value || "Анализ появится позже",
+                price: siteSettings.usdtAmount,
+                isActive: true
+            };
+            if(newMatch.home && newMatch.away) {
+                matchesData.push(newMatch);
+                saveMatches();
+                renderAdminPanel();
+            } else alert("Заполните команды");
+        });
+        
+        document.getElementById("exitAdminBtn")?.addEventListener("click", () => { adminLogged = false; renderUserSite(); });
+    }
+    
+    // ==================== ЗАПУСК ====================
+    loadData();
+    renderUserSite();
+</script>
+</body>
+</html>
